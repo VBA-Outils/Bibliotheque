@@ -41,6 +41,12 @@ Attribute VB_Exposed = False
 ' SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ '
 
+' +---------+------------+-----------------------------------------------------------------------------------------------+
+' | Version | Date       | Description                                                                                   |
+' +----------------------+-----------------------------------------------------------------------------------------------+
+' |  1.00   | 02/12/2026 | Création de la version 1.00                                                                   |
+' +---------+------------+-----------------------------------------------------------------------------------------------+
+
 '-------------------------------------------------------------------------------------------------------------------------
 ' Module de classe : ProtectionState
 ' Descritpion      : Sauvegarder les options de protection d'une feuille, déprotéger une feuille, restaurer les options de
@@ -79,8 +85,8 @@ Attribute VB_Exposed = False
 ' | ApplyToWorksheet               | Restaurer les options de protection d'une feuille                                   |
 ' +--------------------------------+-------------------------------------------------------------------------------------+
 
-
 Option Explicit
+Option Compare Text
 
 ' --- Propriétés classiques ---
 Public ProtectContents As Boolean
