@@ -33,6 +33,12 @@ Attribute VB_Name = "Bibliotheque"
 ' SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ '
 
+' +---------+------------+-----------------------------------------------------------------------------------------------+
+' | Version | Date       | Description                                                                                   |
+' +----------------------+-----------------------------------------------------------------------------------------------+
+' |  1.00   | 02/12/2026 | Création de la version 1.00                                                                   |
+' +---------+------------+-----------------------------------------------------------------------------------------------+
+
 '-------------------------------------------------------------------------------------------------------------------------
 ' Bibliothèque de procédures / fonctions multi-projets
 '-------------------------------------------------------------------------------------------------------------------------
@@ -67,6 +73,15 @@ Attribute VB_Name = "Bibliotheque"
 ' | ListeLignesSelectionnees       | Déterminer la liste des lignes sélectionnées après un numéro de ligne d'en-tête     |
 ' | CreerTS                        | Créer un tableau structuré qui contient une table                                   |
 ' +--------------------------------+-------------------------------------------------------------------------------------+
+'
+' Code erreur :
+' +--------+-------------------------------------------------------------------------------------------------------------+
+' | Code   | Description                                                                                                 |
+' +--------+-------------------------------------------------------------------------------------------------------------+
+' | -10    | Lettre de colonne invalide : & Lettre &                                                                     |
+' | -11    | Référence de colonne invalide                                                                               |
+' | -20    | Numéro de colonne invalide                                                                                  |
+' +--------+-------------------------------------------------------------------------------------------------------------+
 
 Option Explicit
 Option Compare Text
@@ -326,11 +341,16 @@ Public Function EstListeDeroulante(wsFeuille As Worksheet, Cellule As Range, Opt
     Dim ProtectionCI As New ProtectionState
  
     ' Déprotéger la feuille afin de pouvoir insérer une ligne
-    ProtectionCI.LoadFromWorksheet wsFeuille
-    ProtectionCI.UnprotectWorksheet wsFeuille, MotDePasse
+    With ProtectionCI
+        .LoadFromWorksheet wsFeuille
+        .UnprotectWorksheet wsFeuille, MotDePasse
+    End With
     
     ' Recherche toutes les cellules contenant une liste de validation dans la feuille active et non protégée.
+    ' Si aucune liste déroulante n'est présente dans la feuille alors Excel retourne une erreur
+    On Error Resume Next
     Set rCible = wsFeuille.Cells.SpecialCells(xlCellTypeAllValidation)
+    On Error GoTo 0
     
     ' Si aucune cellule de validation trouvée dans la feuille
     If rCible Is Nothing Then
@@ -371,7 +391,7 @@ Public Function EstNomExistant(wbClasseur As Workbook, Nom As String) As Boolean
             EstNomExistant = True
             Exit For
         End If
-    Next
+    Next nNom
     
 End Function
 
@@ -459,7 +479,7 @@ Public Function ConvertirUrlSharePoint(Chemin As String) As String
             ConvertirUrlSharePoint = "\\" & sListeDossiers(2) & "@SSL\DavWWWRoot"
             For iNbDossiers = 3 To UBound(sListeDossiers)
                 ConvertirUrlSharePoint = ConvertirUrlSharePoint & "\" & sListeDossiers(iNbDossiers)
-            Next
+            Next iNbDossiers
         Case Chemin Like "https://d.docs.live.net/*"
             ' Recherche la chaîne "/documents" afin d'obtenir le début de l'arborescence dans le dossier des documents
             lPosDoc = InStr(1, Chemin, "/Documents/", vbTextCompare)
@@ -709,3 +729,32 @@ Public Sub CreerTS(wsFeuille As Worksheet, lLigTs As Long, lDernCol As Long, sNo
     Set tsTable = Nothing
     
 End Sub
+
+'-------------------------------------------------------------------------------------------------------------------------
+' Fonction  : GetDirectory
+' Rôle      : Récupère le nom du répertoire
+' Résultat  : Retourne le nom du répertoire présent dans le nom du fichier avec son chemin d'accès
+'-------------------------------------------------------------------------------------------------------------------------
+Public Function GetDirectory(path As String) As String
+    
+    Dim sChemin As String, lPosition As Long
+    
+    sChemin = Trim$(path)
+
+    ' Si présence d'une barre inversée ou d'un signe division alors il s'agit d'un répertoire seul
+    If Right(sChemin, 1) = "\" Or Right(sChemin, 1) = "/" Then
+        GetDirectory = path
+        Exit Function
+    End If
+
+    ' Trouver le dernier slash ou antislash
+    lPosition = InStrRev(sChemin, "\")
+    If lPosition = 0 Then lPosition = InStrRev(sChemin, "/")
+
+    If lPosition > 0 Then
+        GetDirectory = Left(sChemin, lPosition)
+    Else
+        GetDirectory = ""
+    End If
+    
+End Function
